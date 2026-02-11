@@ -23,6 +23,10 @@ export interface Article {
   category: '数胎动方法' | '孕期饮食' | '产检助手' | '异常预警' | '其他';
   tags: string[];
   content: string;
+  /** 参考来源名称，如「胎动管理专家共识（2025）」 */
+  sourceName?: string;
+  /** 官方页面链接，便于用户跳转阅读 */
+  sourceUrl?: string;
 }
 
 export interface DailyStat {

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { AlertCircle, ArrowRight, Calendar, CheckCircle, Lightbulb, FileText } from 'lucide-react';
+import { AlertCircle, ArrowRight, Calendar, CheckCircle, ChevronDown, ChevronUp, Lightbulb, FileText } from 'lucide-react';
 import { BarChart, Bar, Cell, ResponsiveContainer, XAxis } from 'recharts';
 import { useAppState } from '../appState';
 import { KickRecord } from '../types';
@@ -15,6 +15,12 @@ export const StatsView: React.FC = () => {
   const [anchorDateISO, setAnchorDateISO] = useState(() => toISODate(new Date()));
   const [showReport, setShowReport] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
+  const [showHeaderNote, setShowHeaderNote] = useState(false);
+  const [showActiveDetail, setShowActiveDetail] = useState(false);
+  const [showAlertDetail, setShowAlertDetail] = useState(false);
+  const [recordsExpanded, setRecordsExpanded] = useState(false);
+  const [showDisclaimer, setShowDisclaimer] = useState(false);
+  const [showChartNote, setShowChartNote] = useState(false);
 
   const anchor = useMemo(() => startOfDay(new Date(anchorDateISO)), [anchorDateISO]);
 
@@ -143,7 +149,7 @@ export const StatsView: React.FC = () => {
         />
       )}
       <header className="px-6 pt-6 pb-2">
-        <div className="flex justify-between items-center mb-6">
+        <div className="flex justify-between items-center mb-3">
           <h1 className={`text-3xl font-bold ${nightMode ? 'text-stone-200' : 'text-text-main'}`}>数据统计</h1>
           <button
             onClick={() => setShowDatePicker(true)}
@@ -152,7 +158,7 @@ export const StatsView: React.FC = () => {
             <Calendar size={24} />
           </button>
         </div>
-        <div className={`p-1 rounded-xl flex border mb-4 ${nightMode ? 'bg-stone-900 border-stone-800' : 'bg-background-light border-secondary'}`}>
+        <div className={`p-1 rounded-xl flex border mb-3 ${nightMode ? 'bg-stone-900 border-stone-800' : 'bg-background-light border-secondary'}`}>
           <button
             onClick={() => setMode('day')}
             className={`flex-1 py-2 rounded-lg text-sm transition-all ${mode === 'day' ? (nightMode ? 'bg-stone-800 text-rose-300 shadow-sm font-bold' : 'bg-white text-primary-dark shadow-sm font-bold') : (nightMode ? 'text-stone-500 hover:text-stone-300 font-medium' : 'text-text-sub hover:text-text-main font-medium')}`}
@@ -172,17 +178,26 @@ export const StatsView: React.FC = () => {
             月
           </button>
         </div>
-        <p className={`mt-3 text-xs leading-relaxed ${nightMode ? 'text-stone-400' : 'text-text-sub/80'}`}>
-          这里展示的是你在选择时间范围内的数胎动记录，用来帮助你观察自己宝宝平时的大致节奏和变化趋势。
-          所有数字仅作为自我观察参考，不作为是否正常的诊断依据。
-        </p>
+        <div className={`text-xs ${nightMode ? 'text-stone-400' : 'text-text-sub/80'}`}>
+          {showHeaderNote ? (
+            <p className="leading-relaxed">
+              这里展示的是你在选择时间范围内的数胎动记录，用来帮助你观察自己宝宝平时的大致节奏和变化趋势。
+              所有数字仅作为自我观察参考，不作为是否正常的诊断依据。
+              <button type="button" onClick={() => setShowHeaderNote(false)} className="ml-1 inline-flex items-center gap-0.5 text-primary-dark font-medium">收起</button>
+            </p>
+          ) : (
+            <button type="button" onClick={() => setShowHeaderNote(true)} className="inline-flex items-center gap-0.5 hover:underline">
+              本页数据仅供自我观察参考，不作为诊断依据 <ChevronDown size={12} />
+            </button>
+          )}
+        </div>
       </header>
 
       <div className="flex-1 overflow-y-auto px-6 pb-4 custom-scrollbar">
         {/* Top Stats Grid */}
-        <div className="grid grid-cols-2 gap-4 mb-6">
-          <div className={`border rounded-2xl p-4 flex flex-col shadow-sm ${nightMode ? 'bg-stone-900 border-stone-800' : 'bg-gradient-to-br from-secondary to-white border-secondary'}`}>
-            <div className={`flex items-center gap-2 mb-2 ${nightMode ? 'text-stone-500' : 'text-text-sub'}`}>
+        <div className="grid grid-cols-2 gap-4 mb-4">
+          <div className={`border rounded-xl p-3 flex flex-col shadow-sm ${nightMode ? 'bg-stone-900 border-stone-800' : 'bg-gradient-to-br from-secondary to-white border-secondary'}`}>
+            <div className={`flex items-center gap-2 mb-1 ${nightMode ? 'text-stone-500' : 'text-text-sub'}`}>
               <span className="text-xs font-medium">平均</span>
             </div>
             <div className="mt-auto">
@@ -190,8 +205,8 @@ export const StatsView: React.FC = () => {
               <span className={`text-xs ml-1 ${nightMode ? 'text-stone-500' : 'text-text-sub'}`}>次/小时</span>
             </div>
           </div>
-          <div className={`rounded-2xl p-4 flex flex-col shadow-md text-white ${nightMode ? 'bg-stone-800' : 'bg-gradient-to-br from-primary to-primary-dark'}`}>
-            <div className={`flex items-center gap-2 mb-2 ${nightMode ? 'text-rose-300/90' : 'text-white/90'}`}>
+          <div className={`rounded-xl p-3 flex flex-col shadow-md text-white ${nightMode ? 'bg-stone-800' : 'bg-gradient-to-br from-primary to-primary-dark'}`}>
+            <div className={`flex items-center gap-2 mb-1 ${nightMode ? 'text-rose-300/90' : 'text-white/90'}`}>
               <CheckCircle size={18} />
               <span className="text-xs font-medium">达标天数</span>
             </div>
@@ -203,20 +218,25 @@ export const StatsView: React.FC = () => {
         </div>
 
         {/* Chart Section */}
-        <div className={`border rounded-2xl p-5 mb-6 shadow-sm ${nightMode ? 'bg-stone-900 border-stone-800' : 'bg-white border-secondary'}`}>
-          <div className="flex justify-between items-center mb-3">
+        <div className={`border rounded-xl p-4 mb-4 shadow-sm ${nightMode ? 'bg-stone-900 border-stone-800' : 'bg-white border-secondary'}`}>
+          <div className="flex justify-between items-center mb-2">
             <h3 className={`font-bold ${nightMode ? 'text-stone-200' : 'text-text-main'}`}>胎动趋势</h3>
             <div className={`flex items-center gap-1 text-xs ${nightMode ? 'text-stone-500' : 'text-text-sub'}`}>
               <span className={`w-2 h-2 rounded-full ${nightMode ? 'bg-rose-300' : 'bg-primary'}`}></span>
               <span>次数</span>
             </div>
           </div>
-          <p className={`mb-4 text-[11px] leading-relaxed ${nightMode ? 'text-stone-500' : 'text-text-sub'}`}>
-            每一根柱子代表在选定范围内某一天（或当日）的胎动记录总次数。
-            建议重点关注「和自己平时相比是否有明显变化」，而不是死记某一个固定数字。
-          </p>
-          
-          <div className="h-48 w-full">
+          {showChartNote ? (
+            <p className={`mb-3 text-[11px] leading-relaxed ${nightMode ? 'text-stone-500' : 'text-text-sub'}`}>
+              每一根柱子代表在选定范围内某一天（或当日）的胎动记录总次数。建议重点关注「和自己平时相比是否有明显变化」。
+              <button type="button" onClick={() => setShowChartNote(false)} className="ml-1 text-primary-dark font-medium">收起</button>
+            </p>
+          ) : (
+            <button type="button" onClick={() => setShowChartNote(true)} className={`mb-2 inline-flex items-center gap-0.5 text-[11px] ${nightMode ? 'text-stone-500' : 'text-text-sub'}`}>
+              说明 <ChevronDown size={12} />
+            </button>
+          )}
+          <div className="h-40 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData}>
                 <XAxis 
@@ -238,53 +258,74 @@ export const StatsView: React.FC = () => {
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <div className={`mt-4 text-[11px] flex items-center justify-between ${nightMode ? 'text-stone-500' : 'text-text-sub'}`}>
+          <div className={`mt-2 text-[11px] flex items-center justify-between ${nightMode ? 'text-stone-500' : 'text-text-sub'}`}>
             <span>记录数：{totalSessions}</span>
             <span>锚点日期：{anchorDateISO}</span>
           </div>
         </div>
 
-        {/* Insight Card */}
-        <div className={`border rounded-2xl p-5 mb-4 relative overflow-hidden ${nightMode ? 'bg-stone-900 border-stone-800' : 'bg-background-light border-secondary'}`}>
-          <div className={`absolute top-0 right-0 w-24 h-24 rounded-full -mr-8 -mt-8 pointer-events-none ${nightMode ? 'bg-stone-800/30' : 'bg-secondary/30'}`}></div>
-          <div className="flex items-start gap-4 relative z-10">
-            <div className={`w-10 h-10 rounded-full shadow-sm flex items-center justify-center shrink-0 ${nightMode ? 'bg-stone-800 text-rose-300' : 'bg-white text-primary'}`}>
-              <Lightbulb size={20} />
+        {/* Insight Card - single line with expand */}
+        <div className={`border rounded-xl p-3 mb-4 relative overflow-hidden ${nightMode ? 'bg-stone-900 border-stone-800' : 'bg-background-light border-secondary'}`}>
+          <div className={`absolute top-0 right-0 w-16 h-16 rounded-full -mr-6 -mt-6 pointer-events-none ${nightMode ? 'bg-stone-800/30' : 'bg-secondary/30'}`}></div>
+          <div className="flex items-center gap-3 relative z-10">
+            <div className={`w-8 h-8 rounded-full shadow-sm flex items-center justify-center shrink-0 ${nightMode ? 'bg-stone-800 text-rose-300' : 'bg-white text-primary'}`}>
+              <Lightbulb size={16} />
             </div>
-            <div className="flex-1">
-              <h4 className={`font-bold mb-1 ${nightMode ? 'text-stone-200' : 'text-text-main'}`}>活跃时段分析</h4>
-              <p className={`text-sm leading-relaxed ${nightMode ? 'text-stone-400' : 'text-text-sub'}`}>
-                {recordsInRange.length === 0 ? (
-                  '当前时间范围内暂无记录。完成一次监测后，这里会自动生成大致的活跃时段，供你自己参考。'
-                ) : (
-                  <>
-                    根据当前范围内的记录，宝宝通常在{' '}
-                    <span className={`font-bold ${nightMode ? 'text-rose-300' : 'text-primary-dark'}`}>{activeHourLabel}</span> 相对更活跃，仅反映你自己的记录习惯。
-                  </>
-                )}
-              </p>
+            <div className="flex-1 min-w-0">
+              {showActiveDetail ? (
+                <div className={`text-sm leading-relaxed ${nightMode ? 'text-stone-400' : 'text-text-sub'}`}>
+                  {recordsInRange.length === 0 ? (
+                    '当前时间范围内暂无记录。完成一次监测后，这里会自动生成大致的活跃时段，供你自己参考。'
+                  ) : (
+                    <>
+                      根据当前范围内的记录，宝宝通常在 <span className={`font-bold ${nightMode ? 'text-rose-300' : 'text-primary-dark'}`}>{activeHourLabel}</span> 相对更活跃，仅反映你自己的记录习惯。
+                    </>
+                  )}
+                  <button type="button" onClick={() => setShowActiveDetail(false)} className="ml-1 text-primary-dark font-medium text-xs">收起</button>
+                </div>
+              ) : (
+                <button type="button" onClick={() => setShowActiveDetail(true)} className={`text-left w-full text-sm ${nightMode ? 'text-stone-300' : 'text-text-main'}`}>
+                  {recordsInRange.length === 0 ? (
+                    '活跃时段：暂无记录'
+                  ) : (
+                    <>活跃时段：<span className={`font-semibold ${nightMode ? 'text-rose-300' : 'text-primary-dark'}`}>{activeHourLabel}</span></>
+                  )}
+                  <ChevronDown size={14} className="inline-block ml-0.5 align-middle" />
+                </button>
+              )}
             </div>
           </div>
         </div>
 
-        {/* Alert guidance when some records are marked \"建议留意\" */}
+        {/* Alert guidance - collapsible */}
         {hasAlertRecords ? (
-          <div className={`border rounded-2xl p-4 mb-6 text-[11px] leading-relaxed flex gap-3 ${nightMode ? 'bg-stone-900 border-stone-800 text-stone-400' : 'bg-white border-amber-200 text-amber-900'}`}>
-            <AlertCircle size={16} className="mt-0.5 flex-shrink-0" />
-            <div className="space-y-1">
-              <div className="font-semibold">看到「建议留意」时，可以这样做：</div>
-              <ul className="list-disc list-inside space-y-0.5">
-                <li>在宝宝平时比较爱动的时段，再用相同姿势和环境数一次 1 小时胎动。</li>
-                <li>在备注里简单记下：从什么时候开始觉得不一样、大概少了多少、是否伴随腹痛/出血等不适。</li>
-                <li>如果连续 2–3 次都明显少于你平时的感觉，或你主观上非常不安心，请尽快联系医生或到医院评估。</li>
-              </ul>
-              <p>以上建议仅帮你准备更完整的信息，真正的判断仍以专业产科医生意见为准。</p>
-            </div>
+          <div className={`border rounded-xl p-3 mb-4 text-[11px] leading-relaxed ${nightMode ? 'bg-stone-900 border-stone-800 text-stone-400' : 'bg-white border-amber-200 text-amber-900'}`}>
+            <button
+              type="button"
+              onClick={() => setShowAlertDetail((v) => !v)}
+              className="w-full flex items-center justify-between gap-2 text-left"
+            >
+              <span className="font-semibold flex items-center gap-2">
+                <AlertCircle size={14} className="flex-shrink-0" />
+                看到「建议留意」时，可以这样做
+              </span>
+              {showAlertDetail ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+            </button>
+            {showAlertDetail && (
+              <div className="mt-3 space-y-1 pl-6">
+                <ul className="list-disc list-inside space-y-0.5">
+                  <li>在宝宝平时比较爱动的时段，再用相同姿势和环境数一次 1 小时胎动。</li>
+                  <li>在备注里简单记下：从什么时候开始觉得不一样、大概少了多少、是否伴随腹痛/出血等不适。</li>
+                  <li>如果连续 2–3 次都明显少于你平时的感觉，或你主观上非常不安心，请尽快联系医生或到医院评估。</li>
+                </ul>
+                <p>以上建议仅帮你准备更完整的信息，真正的判断仍以专业产科医生意见为准。</p>
+              </div>
+            )}
           </div>
         ) : null}
 
         {/* History List */}
-        <div className="flex justify-between items-end mb-3 px-2">
+        <div className="flex justify-between items-end mb-2 px-2">
           <h3 className={`font-semibold text-lg ${nightMode ? 'text-stone-200' : 'text-text-main'}`}>详细记录</h3>
           <div className="flex items-center gap-2">
             <button
@@ -316,14 +357,14 @@ export const StatsView: React.FC = () => {
             </button>
           </div>
         </div>
-        <p className={`px-2 mb-2 text-[11px] leading-relaxed ${nightMode ? 'text-stone-500' : 'text-text-sub'}`}>
-          导出的记录文件可以在产检或就诊时展示给医生，帮助对方更快了解你最近的主观感受和数胎动情况。
+        <p className={`px-2 mb-2 text-[11px] ${nightMode ? 'text-stone-500' : 'text-text-sub'}`}>
+          导出后可给医生参考。
         </p>
-        <div className="space-y-3 pb-4">
+        <div className="space-y-2 pb-2">
           {recordsInRange.length === 0 ? (
-            <div className={`text-sm text-center py-10 ${nightMode ? 'text-stone-600' : 'text-text-sub'}`}>暂无记录</div>
+            <div className={`text-sm text-center py-6 ${nightMode ? 'text-stone-600' : 'text-text-sub'}`}>暂无记录</div>
           ) : (
-            recordsInRange.slice(0, 10).map((r) => (
+            recordsInRange.slice(0, recordsExpanded ? 10 : 3).map((r) => (
               <div key={r.id} className={`flex items-center justify-between p-3 rounded-xl border ${nightMode ? 'bg-stone-900 border-stone-800' : 'bg-white border-secondary'}`}>
                 <div className="flex items-center gap-3 min-w-0">
                   <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${nightMode ? 'bg-stone-800 text-stone-500' : 'bg-secondary/50 text-text-sub'}`}>
@@ -347,15 +388,36 @@ export const StatsView: React.FC = () => {
               </div>
             ))
           )}
+          {recordsInRange.length > 3 && !recordsExpanded && (
+            <button
+              type="button"
+              onClick={() => setRecordsExpanded(true)}
+              className={`w-full py-2 rounded-xl border text-sm font-medium ${nightMode ? 'border-stone-800 text-stone-400 hover:bg-stone-800' : 'border-secondary text-text-sub hover:bg-secondary/50'}`}
+            >
+              展开更多（共 {recordsInRange.length} 条）
+            </button>
+          )}
         </div>
 
-        {/* Disclaimer */}
-        <div className={`mt-2 mb-4 border rounded-2xl px-4 py-3 text-[11px] leading-relaxed flex gap-2 ${nightMode ? 'bg-stone-900 border-stone-800 text-stone-500' : 'bg-amber-50 border-amber-200 text-amber-900'}`}>
-          <AlertCircle size={14} className="mt-0.5 flex-shrink-0" />
-          <p>
-            本页所有统计结果仅基于你手动记录的数据，不能反映胎儿的完整情况，也不能用于判断是否一定正常或异常。
-            如果你主观上觉得胎动明显异常或身体不适，请尽快联系专业医生或到医院就诊。
-          </p>
+        {/* Disclaimer - collapsible */}
+        <div className={`mt-2 mb-4 border rounded-xl px-3 py-2 text-[11px] ${nightMode ? 'bg-stone-900 border-stone-800 text-stone-500' : 'bg-amber-50 border-amber-200 text-amber-900'}`}>
+          <button
+            type="button"
+            onClick={() => setShowDisclaimer((v) => !v)}
+            className="w-full flex items-center justify-between gap-2 text-left"
+          >
+            <span className="flex items-center gap-2">
+              <AlertCircle size={12} className="flex-shrink-0" />
+              本页数据仅供自我观察参考，不作为诊断依据
+            </span>
+            {showDisclaimer ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+          </button>
+          {showDisclaimer && (
+            <p className="mt-2 leading-relaxed pl-5">
+              本页所有统计结果仅基于你手动记录的数据，不能反映胎儿的完整情况，也不能用于判断是否一定正常或异常。
+              如果你主观上觉得胎动明显异常或身体不适，请尽快联系专业医生或到医院就诊。
+            </p>
+          )}
         </div>
       </div>
     </div>

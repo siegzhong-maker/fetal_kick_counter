@@ -69,7 +69,6 @@ export const HomeView: React.FC = () => {
   const [timeLeft, setTimeLeft] = useState(3600); // 1 hour in seconds
   const [elapsedTime, setElapsedTime] = useState(0); // For count_to_ten mode
   const [showRipple, setShowRipple] = useState(false);
-  const [showThrottledWarning, setShowThrottledWarning] = useState(false);
   const [startTime, setStartTime] = useState<number>(Date.now());
   const [blindMode, setBlindMode] = useState(false);
   
@@ -245,11 +244,13 @@ export const HomeView: React.FC = () => {
     if (isMonitoring && now - lastValidKickTimeRef.current < 5 * 60 * 1000) {
         // Continuous movement detected - Log as combo
         if (navigator.vibrate) navigator.vibrate(50); // Feedback: Subtle tick for combo
-        
+
+        setShowMergedWarning(true);
+        setTimeout(() => setShowMergedWarning(false), 2500);
+
         setComboCount(prev => prev + 1);
         setShowComboIndicator(true);
-        // Reset combo indicator animation
-        setTimeout(() => setShowComboIndicator(false), 1000);
+        setTimeout(() => setShowComboIndicator(false), 2500);
         return;
     }
 
@@ -668,11 +669,12 @@ export const HomeView: React.FC = () => {
                             {kickCount}
                         </div>
                         {showComboIndicator && comboCount > 1 && (
-                            <div className="absolute -right-4 bottom-8 animate-in fade-in slide-in-from-bottom-4 duration-300">
+                            <div className="absolute -right-4 bottom-8 animate-in fade-in slide-in-from-bottom-4 duration-300 flex flex-col items-end gap-1">
                                 <div className="bg-amber-500 text-white text-lg font-bold px-3 py-1 rounded-full shadow-lg border-2 border-slate-900 flex items-center gap-1">
                                     <Zap size={14} className="fill-current" />
                                     <span>+{comboCount - 1}</span>
                                 </div>
+                                <span className="text-xs text-white/60">5分钟内连续胎动已合并</span>
                             </div>
                         )}
                         <div className="absolute -right-8 top-8 text-white/20">
@@ -718,8 +720,8 @@ export const HomeView: React.FC = () => {
             {isMonitoring ? (
                 showMergedWarning ? (
                     <div className="flex flex-col items-center animate-pulse">
-                        <span className={`text-3xl font-bold font-display ${nightMode ? 'text-rose-300' : 'text-white'}`}>连续胎动</span>
-                        <span className={`font-medium text-base tracking-wide mt-1 ${nightMode ? 'text-stone-400' : 'text-white/90'}`}>已自动合并</span>
+                        <span className={`text-2xl font-bold font-display text-center leading-tight ${nightMode ? 'text-rose-300' : 'text-white'}`}>5 分钟内仅统计一次</span>
+                        <span className={`font-medium text-sm tracking-wide mt-1 ${nightMode ? 'text-stone-400' : 'text-white/90'}`}>连续胎动已自动合并</span>
                     </div>
                 ) : (
                     <div className="flex flex-col items-center animate-grow">

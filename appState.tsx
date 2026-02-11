@@ -33,21 +33,30 @@ function makeDefaultArticleState(): Record<string, ArticleState> {
 }
 
 function normalizeState(raw: AppPersistedStateV1 | null): AppPersistedStateV1 {
-  if (!raw || raw.version !== 1) {
-    return {
-      version: 1,
-      profile: makeDefaultProfile(),
-      reminders: makeDefaultReminders(),
-      kickRecords: [],
-      articleStateById: makeDefaultArticleState(),
-    };
+  const defaults = {
+    version: 1 as const,
+    profile: makeDefaultProfile(),
+    reminders: makeDefaultReminders(),
+    kickRecords: [] as KickRecord[],
+    articleStateById: makeDefaultArticleState(),
+  };
+
+  if (!raw || typeof raw !== 'object') {
+    return defaults;
+  }
+
+  // Preserve kickRecords even when version mismatch or partial parse - avoid data loss
+  const kickRecords = Array.isArray(raw.kickRecords) ? raw.kickRecords : defaults.kickRecords;
+
+  if (raw.version !== 1) {
+    return { ...defaults, kickRecords };
   }
 
   return {
     version: 1,
     profile: raw.profile ?? makeDefaultProfile(),
     reminders: raw.reminders ?? makeDefaultReminders(),
-    kickRecords: Array.isArray(raw.kickRecords) ? raw.kickRecords : [],
+    kickRecords,
     articleStateById: raw.articleStateById ?? makeDefaultArticleState(),
   };
 }

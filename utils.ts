@@ -12,9 +12,15 @@ export function loadFromStorage<T>(key: string): T | null {
   return safeParseJSON<T>(window.localStorage.getItem(key));
 }
 
-export function saveToStorage<T>(key: string, value: T): void {
-  if (typeof window === 'undefined') return;
-  window.localStorage.setItem(key, JSON.stringify(value));
+export function saveToStorage<T>(key: string, value: T): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch (e) {
+    console.error('[fkc] Failed to save to localStorage:', e);
+    return false;
+  }
 }
 
 export function removeFromStorage(key: string): void {

@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import html2canvas from 'html2canvas';
+import { toPng } from 'html-to-image';
 import { Modal } from './Modal';
 import { useAppState } from '../appState';
 import { addDays, buildReportRows, downloadBlob, startOfDay, toISODate } from '../utils';
@@ -49,20 +49,21 @@ export function ReportModal({ onClose }: { onClose: () => void }) {
     if (!reportRef.current) return;
     setExporting(true);
     try {
-      await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 150)));
-      const canvas = await html2canvas(reportRef.current, {
-        scale: 2,
-        useCORS: true,
+      await document.fonts.ready;
+      await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 300)));
+      const dataUrl = await toPng(reportRef.current, {
+        pixelRatio: 2,
         backgroundColor: '#ffffff',
-        logging: false,
+        cacheBust: true,
       });
-      canvas.toBlob((blob) => {
-        if (blob) {
-          downloadBlob(`产检报告_${toISODate(new Date())}.png`, blob);
-        }
-        setExporting(false);
-      }, 'image/png');
+      const res = await fetch(dataUrl);
+      const blob = await res.blob();
+      if (blob) {
+        downloadBlob(`产检报告_${toISODate(new Date())}.png`, blob);
+      }
     } catch {
+      // noop
+    } finally {
       setExporting(false);
     }
   };

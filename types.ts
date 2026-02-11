@@ -61,4 +61,5 @@ export interface AppPersistedStateV1 {
   reminders: ReminderSettings;
   kickRecords: KickRecord[];
   articleStateById: Record<string, ArticleState>;
+  nightMode?: boolean;
 }

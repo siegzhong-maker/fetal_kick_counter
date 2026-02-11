@@ -89,6 +89,10 @@ export function computeWeekFromDueDate(today: Date, dueDateISO: string): number 
 
 export function downloadText(filename: string, content: string, mime = 'text/plain;charset=utf-8'): void {
   const blob = new Blob([content], { type: mime });
+  downloadBlob(filename, blob);
+}
+
+export function downloadBlob(filename: string, blob: Blob): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -114,6 +118,52 @@ export function toCSV(rows: Array<Record<string, string | number | boolean | nul
   const header = keys.map(escape).join(',');
   const lines = rows.map((r) => keys.map((k) => escape(r[k])).join(','));
   return [header, ...lines].join('\n');
+}
+
+export interface ReportRow {
+  date: string;
+  ts: number;
+  morning: string;
+  noon: string;
+  afternoon: string;
+  evening: string;
+  night: string;
+}
+
+/** Build report rows from kick records: group by day, 5 time slots, last N days. */
+export function buildReportRows(
+  records: Array<{ timestamp: string; count: number }>,
+  lastNDays = 14
+): ReportRow[] {
+  const days: Record<string, ReportRow> = {};
+  const append = (current: string, val: string) => (current ? `${current}, ${val}` : val);
+
+  records.forEach((r) => {
+    const d = new Date(r.timestamp);
+    const dateStr = d.toLocaleDateString();
+    if (!days[dateStr]) {
+      days[dateStr] = {
+        date: dateStr,
+        ts: d.getTime(),
+        morning: '',
+        noon: '',
+        afternoon: '',
+        evening: '',
+        night: '',
+      };
+    }
+    const h = d.getHours();
+    const val = `${r.count}`;
+    if (h >= 5 && h < 11) days[dateStr].morning = append(days[dateStr].morning, val);
+    else if (h >= 11 && h < 13) days[dateStr].noon = append(days[dateStr].noon, val);
+    else if (h >= 13 && h < 18) days[dateStr].afternoon = append(days[dateStr].afternoon, val);
+    else if (h >= 18 && h < 23) days[dateStr].evening = append(days[dateStr].evening, val);
+    else days[dateStr].night = append(days[dateStr].night, val);
+  });
+
+  return Object.values(days)
+    .sort((a, b) => b.ts - a.ts)
+    .slice(0, lastNDays);
 }
 
 export async function importFromJson<T>(file: File): Promise<T> {

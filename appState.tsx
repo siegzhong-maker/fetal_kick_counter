@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { ARTICLES } from './constants';
-import { AppPersistedStateV1, ArticleState, DoctorContact, KickRecord, ProfileSettings, ReminderSettings } from './types';
+import { AppPersistedStateV1, ArticleState, KickRecord, ProfileSettings, ReminderSettings } from './types';
 import { clamp, computeDueDateFromWeek, loadFromStorage, saveToStorage } from './utils';
 
 const STORAGE_KEY = 'fkc:state:v1';
@@ -58,12 +58,13 @@ export interface AppStateContextValue {
   kickRecords: KickRecord[];
   articles: typeof ARTICLES;
   articleStateById: Record<string, ArticleState>;
+  nightMode: boolean;
+  toggleNightMode: () => void;
   addKickRecord: (record: KickRecord) => void;
   updateKickRecord: (id: string, patch: Partial<KickRecord>) => void;
   deleteKickRecord: (id: string) => void;
   setCurrentWeek: (week: number) => void;
   updateReminders: (next: ReminderSettings) => void;
-  updateDoctor: (next: DoctorContact) => void;
   viewArticle: (id: string) => void;
   toggleLikeArticle: (id: string) => void;
   importData: (data: AppPersistedStateV1) => void;
@@ -141,19 +142,6 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       }));
     };
 
-    const updateDoctor = (next: DoctorContact) => {
-      setPersisted((s) => ({
-        ...s,
-        profile: {
-          ...s.profile,
-          doctor: {
-            name: next.name ?? '',
-            phone: next.phone ?? '',
-          },
-        },
-      }));
-    };
-
     const viewArticle = (id: string) => {
       setPersisted((s) => ({
         ...s,
@@ -186,18 +174,23 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       });
     };
 
+    const toggleNightMode = () => {
+        setPersisted(s => ({ ...s, nightMode: !s.nightMode }));
+    };
+
     return {
       profile: persisted.profile,
       reminders: persisted.reminders,
       kickRecords: persisted.kickRecords,
       articles: ARTICLES,
       articleStateById: persisted.articleStateById,
+      nightMode: persisted.nightMode ?? false,
+      toggleNightMode,
       addKickRecord,
       updateKickRecord,
       deleteKickRecord,
       setCurrentWeek,
       updateReminders,
-      updateDoctor,
       viewArticle,
       toggleLikeArticle,
       importData,

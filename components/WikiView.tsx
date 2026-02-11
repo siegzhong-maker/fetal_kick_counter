@@ -47,7 +47,7 @@ const PlaceholderImage = ({ type }: { type: string }) => {
 };
 
 export const WikiView: React.FC = () => {
-  const { articles, articleStateById, viewArticle, toggleLikeArticle } = useAppState();
+  const { articles, articleStateById, viewArticle, toggleLikeArticle, nightMode } = useAppState();
   const [q, setQ] = useState('');
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [activeTag, setActiveTag] = useState<string | null>(null);
@@ -77,25 +77,30 @@ export const WikiView: React.FC = () => {
   const selectedArticle = selectedId ? articles.find((a) => a.id === selectedId) ?? null : null;
 
   return (
-    <div className="flex flex-col h-full">
+    <div className={`flex flex-col h-full ${nightMode ? 'text-stone-200' : 'text-text-main'}`}>
       <header className="px-6 pt-6 pb-2">
         <div className="flex justify-between items-center mb-4">
-          <h1 className="text-3xl font-bold text-text-main">孕期百科</h1>
-          <button onClick={() => setShowNotice(true)} className="p-2 rounded-full hover:bg-secondary text-text-sub transition-colors">
+          <h1 className={`text-3xl font-bold ${nightMode ? 'text-stone-200' : 'text-text-main'}`}>孕期百科</h1>
+          <button onClick={() => setShowNotice(true)} className={`p-2 rounded-full transition-colors ${nightMode ? 'hover:bg-stone-800 text-stone-500' : 'hover:bg-secondary text-text-sub'}`}>
             <Bell size={24} />
           </button>
         </div>
-        <p className="mt-1 text-xs text-text-sub/80 leading-relaxed">
+        <p className={`mt-1 text-xs leading-relaxed ${nightMode ? 'text-stone-400' : 'text-text-sub/80'}`}>
           内容为通用孕期科普信息，主要围绕「数胎动」相关主题整理，仅供你自我观察与了解，不作为诊断或治疗依据。
           如有不适或对胎动情况有疑问，请优先咨询专业医生。
         </p>
 
         <div className="relative group mt-4">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <Search className="text-primary text-xl group-focus-within:text-primary-dark transition-colors" size={20} />
+            <Search className={`text-xl transition-colors ${nightMode ? 'text-rose-300' : 'text-primary group-focus-within:text-primary-dark'}`} size={20} />
           </div>
           <input
-            className="block w-full pl-10 pr-3 py-3 border-none rounded-2xl leading-5 bg-background-light text-text-main placeholder-text-sub/70 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:bg-white transition-all duration-300 shadow-sm"
+            className={`block w-full pl-10 pr-3 py-3 border-none rounded-2xl leading-5 transition-all duration-300 shadow-sm focus:outline-none focus:ring-2
+              ${nightMode 
+                ? 'bg-stone-900 text-stone-200 placeholder-stone-600 focus:ring-rose-300/50 focus:bg-stone-800' 
+                : 'bg-background-light text-text-main placeholder-text-sub/70 focus:ring-primary/50 focus:bg-white'
+              }
+            `}
             placeholder="搜索孕期知识"
             type="text"
             value={q}
@@ -115,27 +120,29 @@ export const WikiView: React.FC = () => {
             >
               <div
                 className={`w-14 h-14 rounded-2xl border flex items-center justify-center shadow-sm group-hover:shadow-md group-hover:scale-105 transition-all duration-300 ${
-                  activeCategory === cat.label ? 'bg-primary/10 border-primary/30' : 'bg-[#FFF5F7] border-secondary'
+                  activeCategory === cat.label 
+                    ? (nightMode ? 'bg-stone-800 border-rose-300 text-rose-300' : 'bg-primary/10 border-primary/30 text-primary-dark') 
+                    : (nightMode ? 'bg-stone-900 border-stone-800 text-stone-500' : 'bg-[#FFF5F7] border-secondary text-primary')
                 }`}
               >
-                <cat.Icon size={22} className={cat.color} />
+                <cat.Icon size={22} className={activeCategory === cat.label ? '' : (nightMode ? 'text-stone-500' : cat.color)} />
               </div>
-              <span className={`text-xs font-medium ${activeCategory === cat.label ? 'text-primary-dark' : 'text-text-main'}`}>{cat.label}</span>
+              <span className={`text-xs font-medium ${activeCategory === cat.label ? (nightMode ? 'text-rose-300' : 'text-primary-dark') : (nightMode ? 'text-stone-400' : 'text-text-main')}`}>{cat.label}</span>
             </button>
           ))}
         </div>
 
         {/* Daily Tip Card */}
-        <div className="w-full bg-gradient-to-r from-primary to-primary-dark rounded-2xl p-4 text-white relative overflow-hidden shadow-lg shadow-primary/30">
+        <div className={`w-full rounded-2xl p-4 text-white relative overflow-hidden shadow-lg ${nightMode ? 'bg-stone-900 shadow-none border border-stone-800' : 'bg-gradient-to-r from-primary to-primary-dark shadow-primary/30'}`}>
           <div className="absolute right-0 top-0 opacity-10 transform translate-x-4 -translate-y-4">
              <Lightbulb size={120} />
           </div>
           <div className="relative z-10">
-            <span className="inline-block px-2 py-0.5 bg-white/20 rounded-md text-[10px] font-bold mb-2 backdrop-blur-sm">
+            <span className={`inline-block px-2 py-0.5 rounded-md text-[10px] font-bold mb-2 backdrop-blur-sm ${nightMode ? 'bg-stone-800 text-rose-300' : 'bg-white/20'}`}>
               每日小贴士
             </span>
-            <h3 className="font-bold text-lg mb-1">左侧卧位对宝宝更好</h3>
-            <p className="text-xs text-white/90 leading-relaxed max-w-[85%]">
+            <h3 className={`font-bold text-lg mb-1 ${nightMode ? 'text-stone-200' : 'text-white'}`}>左侧卧位对宝宝更好</h3>
+            <p className={`text-xs leading-relaxed max-w-[85%] ${nightMode ? 'text-stone-400' : 'text-white/90'}`}>
               孕晚期建议采取左侧卧位，可以减轻子宫对下腔静脉的压迫，增加胎盘血供。
             </p>
           </div>
@@ -144,10 +151,10 @@ export const WikiView: React.FC = () => {
         {/* Article List */}
         <div>
           <div className="flex justify-between items-end mb-3">
-            <h3 className="font-bold text-lg text-text-main">精选文章</h3>
+            <h3 className={`font-bold text-lg ${nightMode ? 'text-stone-200' : 'text-text-main'}`}>精选文章</h3>
             <button
               onClick={() => setShowAll((v) => !v)}
-              className="text-xs text-primary-dark font-medium hover:underline flex items-center"
+              className={`text-xs font-medium hover:underline flex items-center ${nightMode ? 'text-rose-300' : 'text-primary-dark'}`}
             >
               {showAll ? '收起' : '更多'}
               <ChevronRight size={14} />
@@ -157,20 +164,22 @@ export const WikiView: React.FC = () => {
             {(showAll ? filtered : filtered.slice(0, 3)).map((article) => (
               <div
                 key={article.id}
-                className="bg-background-light border border-secondary rounded-2xl p-4 flex gap-4 hover:border-primary/30 transition-colors group cursor-pointer"
+                className={`border rounded-2xl p-4 flex gap-4 transition-colors group cursor-pointer
+                  ${nightMode ? 'bg-stone-900/50 border-stone-800 hover:border-stone-700' : 'bg-background-light border-secondary hover:border-primary/30'}
+                `}
                 onClick={() => {
                   viewArticle(article.id);
                   setSelectedId(article.id);
                 }}
               >
                 <div className="flex-1">
-                  <h4 className="font-bold text-text-main mb-2 leading-tight group-hover:text-primary-dark transition-colors">
+                  <h4 className={`font-bold mb-2 leading-tight transition-colors ${nightMode ? 'text-stone-200 group-hover:text-rose-300' : 'text-text-main group-hover:text-primary-dark'}`}>
                     {article.title}
                   </h4>
-                  <p className="text-xs text-text-sub line-clamp-2 leading-relaxed">
+                  <p className={`text-xs line-clamp-2 leading-relaxed ${nightMode ? 'text-stone-500' : 'text-text-sub'}`}>
                     {article.excerpt}
                   </p>
-                  <div className="mt-3 flex items-center gap-3 text-[10px] text-text-sub/70">
+                  <div className={`mt-3 flex items-center gap-3 text-[10px] ${nightMode ? 'text-stone-600' : 'text-text-sub/70'}`}>
                     <span className="flex items-center gap-1">
                       <Eye size={12} /> {formatCount(articleStateById[article.id]?.views ?? article.views)}
                     </span>
@@ -179,13 +188,13 @@ export const WikiView: React.FC = () => {
                         e.stopPropagation();
                         toggleLikeArticle(article.id);
                       }}
-                      className="flex items-center gap-1 hover:text-primary-dark transition-colors"
+                      className={`flex items-center gap-1 transition-colors ${nightMode ? 'hover:text-rose-300' : 'hover:text-primary-dark'}`}
                     >
                       <ThumbsUp size={12} /> {formatCount(articleStateById[article.id]?.likes ?? article.likes)}
                     </button>
                   </div>
                 </div>
-                <div className="w-20 h-20 rounded-xl bg-secondary flex-shrink-0 overflow-hidden relative">
+                <div className={`w-20 h-20 rounded-xl flex-shrink-0 overflow-hidden relative ${nightMode ? 'bg-stone-800' : 'bg-secondary'}`}>
                   {article.imageUrl.startsWith('http') ? (
                     <img
                         alt="Article thumbnail"
@@ -198,16 +207,16 @@ export const WikiView: React.FC = () => {
                 </div>
               </div>
             ))}
-            {filtered.length === 0 ? <div className="text-sm text-text-sub text-center py-10">没有匹配的文章</div> : null}
+            {filtered.length === 0 ? <div className={`text-sm text-center py-10 ${nightMode ? 'text-stone-600' : 'text-text-sub'}`}>没有匹配的文章</div> : null}
           </div>
         </div>
 
         {/* Disclaimer Card */}
-        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3 text-xs text-amber-900">
+        <div className={`border rounded-2xl p-4 flex items-start gap-3 text-xs leading-relaxed ${nightMode ? 'bg-stone-900 border-stone-800 text-stone-500' : 'bg-amber-50 border-amber-200 text-amber-900'}`}>
           <div className="mt-0.5">
             <AlertCircle size={16} />
           </div>
-          <div className="space-y-1 leading-relaxed">
+          <div className="space-y-1">
             <p className="font-semibold">重要提示</p>
             <p>
               本应用提供的任何内容与统计结果，均不能替代专业产科医生的面诊判断。如你感到胎动明显异常、持续不适或出现其他紧急症状，请尽快就医。
@@ -217,14 +226,16 @@ export const WikiView: React.FC = () => {
 
         {/* Hot Topics */}
         <div className="pb-4">
-          <h3 className="font-bold text-lg text-text-main mb-3">热门话题</h3>
+          <h3 className={`font-bold text-lg mb-3 ${nightMode ? 'text-stone-200' : 'text-text-main'}`}>热门话题</h3>
           <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2">
             {hashtags.map((tag) => (
               <button
                 key={tag}
                 onClick={() => setActiveTag((t) => (t === tag ? null : tag))}
                 className={`flex-shrink-0 px-4 py-2 rounded-xl text-xs font-medium transition-colors ${
-                  activeTag === tag ? 'bg-primary/20 text-primary-dark' : 'bg-secondary/50 text-text-main'
+                  activeTag === tag 
+                    ? (nightMode ? 'bg-stone-800 text-rose-300' : 'bg-primary/20 text-primary-dark') 
+                    : (nightMode ? 'bg-stone-900 text-stone-400' : 'bg-secondary/50 text-text-main')
                 }`}
               >
                 #{tag}

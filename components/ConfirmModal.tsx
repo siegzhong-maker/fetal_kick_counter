@@ -1,5 +1,6 @@
 import React from 'react';
 import { Modal } from './Modal';
+import { useAppState } from '../appState';
 
 export function ConfirmModal({
   title,
@@ -14,6 +15,8 @@ export function ConfirmModal({
   onConfirm: () => void;
   onClose: () => void;
 }) {
+  const { nightMode } = useAppState();
+
   return (
     <Modal
       title={title}
@@ -22,7 +25,9 @@ export function ConfirmModal({
         <div className="grid grid-cols-2 gap-3">
           <button
             onClick={onClose}
-            className="py-3 rounded-xl border border-secondary text-text-main font-semibold hover:bg-secondary/20 transition-colors"
+            className={`py-3 rounded-xl border font-semibold transition-colors
+                ${nightMode ? 'border-stone-700 text-stone-400 hover:bg-stone-800' : 'border-secondary text-text-main hover:bg-secondary/20'}
+            `}
           >
             取消
           </button>
@@ -31,14 +36,16 @@ export function ConfirmModal({
               onConfirm();
               onClose();
             }}
-            className="py-3 rounded-xl bg-primary-dark text-white font-semibold shadow-lg shadow-primary/20 active:scale-95 transition-all"
+            className={`py-3 rounded-xl font-semibold shadow-lg active:scale-95 transition-all
+                ${nightMode ? 'bg-rose-900/50 text-rose-200 shadow-none border border-rose-900' : 'bg-primary-dark text-white shadow-primary/20'}
+            `}
           >
             {confirmText}
           </button>
         </div>
       }
     >
-      <div className="text-sm text-text-sub leading-relaxed">{message}</div>
+      <div className={`text-sm leading-relaxed ${nightMode ? 'text-stone-400' : 'text-text-sub'}`}>{message}</div>
     </Modal>
   );
 }

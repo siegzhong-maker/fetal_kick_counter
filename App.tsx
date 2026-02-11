@@ -2,15 +2,16 @@ import React, { useState, Component, ErrorInfo, ReactNode } from 'react';
 import { Tab } from './types';
 import { AppStateProvider } from './appState';
 import { ToastProvider } from './components/Toast';
-import { BottomNav } from './components/BottomNav';
+import { Layout } from './components/Layout';
 import { HomeView } from './components/HomeView';
 import { WikiView } from './components/WikiView';
 import { StatsView } from './components/StatsView';
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean; error: Error | null }> {
+  state = { hasError: false, error: null as Error | null };
+
   constructor(props: { children: ReactNode }) {
     super(props);
-    this.state = { hasError: false, error: null };
   }
 
   static getDerivedStateFromError(error: Error) {
@@ -68,12 +69,9 @@ const App: React.FC = () => {
     <ErrorBoundary>
       <AppStateProvider>
         <ToastProvider>
-          <div className="min-h-screen flex items-center justify-center p-4">
-            <div className="w-full max-w-md bg-white min-h-[850px] h-full rounded-[2.5rem] shadow-xl overflow-hidden flex flex-col relative border border-secondary">
-              <main className="flex-1 overflow-hidden pt-4">{renderContent()}</main>
-              <BottomNav currentTab={currentTab} onTabChange={setCurrentTab} />
-            </div>
-          </div>
+          <Layout currentTab={currentTab} onTabChange={setCurrentTab}>
+            {renderContent()}
+          </Layout>
         </ToastProvider>
       </AppStateProvider>
     </ErrorBoundary>

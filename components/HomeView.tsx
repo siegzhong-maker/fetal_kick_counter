@@ -59,7 +59,8 @@ export const HomeView: React.FC = () => {
     deleteKickRecord,
     setCurrentWeek,
     updateReminders,
-    updateDoctor,
+    nightMode,
+    toggleNightMode,
   } = useAppState();
 
   const [isMonitoring, setIsMonitoring] = useState(false);
@@ -71,20 +72,10 @@ export const HomeView: React.FC = () => {
   const [showThrottledWarning, setShowThrottledWarning] = useState(false);
   const [startTime, setStartTime] = useState<number>(Date.now());
   const [blindMode, setBlindMode] = useState(false);
-  const [nightMode, setNightMode] = useState(() => {
-    try {
-        if (typeof window === 'undefined') return false;
-        return window.localStorage.getItem('fkc:nightMode') === '1';
-    } catch { return false; }
-  });
-  const toggleNightMode = () => {
-    setNightMode(prev => {
-        const next = !prev;
-        try { window.localStorage.setItem('fkc:nightMode', next ? '1' : '0'); } catch {}
-        return next;
-    });
-  };
+  
   const [showMergedWarning, setShowMergedWarning] = useState(false);
+  const [comboCount, setComboCount] = useState(0);
+  const [showComboIndicator, setShowComboIndicator] = useState(false);
 
   const lastKickTimeRef = useRef<number>(0);
   const lastValidKickTimeRef = useRef<number>(0);
@@ -252,19 +243,20 @@ export const HomeView: React.FC = () => {
 
     // Smart Anti-jitter Logic: Group kicks within 5 minutes
     if (isMonitoring && now - lastValidKickTimeRef.current < 5 * 60 * 1000) {
-        // Continuous movement detected
-        if (navigator.vibrate) navigator.vibrate([50, 50, 50]); // Feedback: Merged
+        // Continuous movement detected - Log as combo
+        if (navigator.vibrate) navigator.vibrate(50); // Feedback: Subtle tick for combo
         
-        setShowRipple(true);
-        setShowMergedWarning(true);
-        setTimeout(() => setShowRipple(false), 500);
-        setTimeout(() => setShowMergedWarning(false), 1500);
+        setComboCount(prev => prev + 1);
+        setShowComboIndicator(true);
+        // Reset combo indicator animation
+        setTimeout(() => setShowComboIndicator(false), 1000);
         return;
     }
 
     // Valid new kick
     lastValidKickTimeRef.current = now;
-    if (navigator.vibrate) navigator.vibrate(200); // Feedback: Success
+    if (navigator.vibrate) navigator.vibrate(200); // Feedback: Strong thud for new kick
+    setComboCount(1); // Reset combo count for new group
 
     let nextCount = 1;
 
@@ -375,11 +367,9 @@ export const HomeView: React.FC = () => {
         <WeekSettingsModal
           initialWeek={profile.currentWeek}
           reminders={reminders}
-          doctor={profile.doctor}
           onClose={() => setShowWeekSettings(false)}
           onSave={(w) => setCurrentWeek(w)}
           onSaveReminders={(next) => updateReminders(next)}
-          onSaveDoctor={(next) => updateDoctor(next)}
         />
       ) : null}
 
@@ -634,50 +624,72 @@ export const HomeView: React.FC = () => {
         {/* Blind Mode Overlay */}
         {blindMode && isMonitoring && (
             <div 
-                className="absolute inset-0 z-50 bg-black flex flex-col items-center justify-center text-white touch-none select-none overscroll-none"
+                className="fixed inset-0 z-[100] w-full max-w-md mx-auto bg-slate-900 flex flex-col items-center justify-center text-white touch-none select-none overscroll-none overflow-hidden"
+                style={{
+                    background: 'radial-gradient(circle at center, #1e293b 0%, #020617 100%)'
+                }}
                 onClick={handleKick}
                 onTouchStart={(e) => {
-                    // Prevent default touch actions like scrolling/zooming but allow click
-                    // We handle the kick logic here for better responsiveness on mobile
                     if (e.target instanceof HTMLElement && e.target.closest('button')) return;
                     handleKick(e);
                 }}
             >
-                {/* Exit Button - Positioned safely for mobile (considering safe areas) */}
-                <div className="absolute top-safe-top right-6 z-50 pt-4">
+                {/* Touch Ripple Effect */}
+                {touchRipple && (
+                    <div 
+                        className="absolute rounded-full bg-white/10 pointer-events-none animate-ping"
+                        style={{
+                            left: touchRipple.x,
+                            top: touchRipple.y,
+                            width: '150px',
+                            height: '150px',
+                            transform: 'translate(-50%, -50%)'
+                        }}
+                    />
+                )}
+
+                {/* Exit Button - Top Right */}
+                <div className="absolute top-6 right-6 z-50">
                      <button 
                         onClick={(e) => {
                             e.stopPropagation();
                             setBlindMode(false);
                         }}
-                        className="flex items-center gap-1 bg-white/20 backdrop-blur-md px-4 py-3 rounded-full text-sm font-bold active:bg-white/40 transition-colors"
-                        style={{ minWidth: '44px', minHeight: '44px' }} // Apple HIG minimum touch target
+                        className="flex items-center gap-2 bg-white/10 backdrop-blur-md pl-3 pr-4 py-2 rounded-full text-sm font-medium text-white/80 active:bg-white/20 transition-all border border-white/5"
                      >
-                        <MinimizeIcon size={20} /> <span className="mr-1">退出</span>
+                        <MinimizeIcon size={18} /> 
+                        <span>退出</span>
                      </button>
                 </div>
 
-                <div className="flex flex-col items-center pointer-events-none px-6 text-center w-full">
-                     {showMergedWarning ? (
-                        <>
-                             <Zap size={80} className="text-yellow-400 mb-6 animate-bounce" />
-                             <span className="text-3xl font-bold text-yellow-400 mb-2">连续胎动已合并</span>
-                             <span className="text-base text-white/60">5分钟内连续动作计为1次</span>
-                        </>
-                     ) : (
-                        <>
-                             <div className="text-[10rem] font-bold font-display tracking-tighter mb-4 leading-none">{kickCount}</div>
-                             <span className="text-2xl font-medium text-white/70 tracking-widest uppercase mb-12">
-                                {mode === 'timer' ? '有效胎动' : '/ 10 次'}
-                             </span>
-                             <div className="absolute bottom-20 left-0 right-0 flex flex-col items-center animate-pulse opacity-50">
-                                <div className="w-16 h-16 rounded-full border-2 border-white/30 flex items-center justify-center mb-2">
-                                    <div className="w-12 h-12 rounded-full bg-white/20"></div>
+                <div className="flex flex-col items-center pointer-events-none px-6 text-center w-full relative z-10">
+                     <div className="relative">
+                        <div className="text-[12rem] font-light font-display tracking-tighter leading-none text-white drop-shadow-2xl">
+                            {kickCount}
+                        </div>
+                        {showComboIndicator && comboCount > 1 && (
+                            <div className="absolute -right-4 bottom-8 animate-in fade-in slide-in-from-bottom-4 duration-300">
+                                <div className="bg-amber-500 text-white text-lg font-bold px-3 py-1 rounded-full shadow-lg border-2 border-slate-900 flex items-center gap-1">
+                                    <Zap size={14} className="fill-current" />
+                                    <span>+{comboCount - 1}</span>
                                 </div>
-                                <span className="text-sm text-white/40">轻触屏幕任意位置记录</span>
-                             </div>
-                        </>
-                     )}
+                            </div>
+                        )}
+                        <div className="absolute -right-8 top-8 text-white/20">
+                            <Baby size={48} strokeWidth={1} />
+                        </div>
+                     </div>
+                     
+                     <span className="text-xl font-medium text-white/50 tracking-[0.2em] uppercase mt-4 mb-16 border-t border-white/10 pt-4 w-32 text-center">
+                        {mode === 'timer' ? '有效胎动' : '/ 10 次'}
+                     </span>
+
+                     <div className="absolute bottom-[-150px] left-0 right-0 flex flex-col items-center opacity-40">
+                        <div className="w-24 h-24 rounded-full border border-white/20 flex items-center justify-center animate-pulse">
+                            <div className="w-2 h-2 rounded-full bg-white/50"></div>
+                        </div>
+                        <span className="text-xs text-white/40 mt-4 tracking-widest">任意位置轻触记录</span>
+                     </div>
                 </div>
             </div>
         )}

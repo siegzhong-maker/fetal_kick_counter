@@ -1,0 +1,5 @@
+{
+  "name": "Fetal Kick Counter",
+  "description": "A pregnancy tracking application for monitoring fetal movements, reading encyclopedia articles, and viewing statistical trends.",
+  "requestFramePermissions": []
+}

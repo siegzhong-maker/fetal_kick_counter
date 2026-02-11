@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fetal Kick Counter</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#FF9EAA",
+              "primary-dark": "#FF758F",
+              secondary: "#FFE5EC",
+              accent: "#FFC2D1",
+              "background-light": "#FFF9FA",
+              "background-dark": "#2D1B20",
+              "surface-light": "#FFFFFF",
+              "text-main": "#5D4045",
+              "text-sub": "#9C7C83",
+            },
+            fontFamily: {
+              display: ["Noto Sans SC", "sans-serif"],
+              sans: ["Noto Sans SC", "sans-serif"],
+            },
+            borderRadius: {
+              DEFAULT: "1rem",
+              lg: "2rem",
+              xl: "3rem",
+              "2xl": "4rem",
+              full: "9999px",
+            },
+            animation: {
+              ripple: "ripple 2s infinite",
+              grow: "grow 1s ease-out forwards",
+            },
+            keyframes: {
+              ripple: {
+                "0%": { boxShadow: "0 0 0 0 rgba(255, 158, 170, 0.4)" },
+                "70%": { boxShadow: "0 0 0 30px rgba(255, 158, 170, 0)" },
+                "100%": { boxShadow: "0 0 0 0 rgba(255, 158, 170, 0)" },
+              },
+              grow: {
+                from: { transform: "scaleY(0)" },
+                to: { transform: "scaleY(1)" },
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        margin: 0;
+        background-color: #fff0f3;
+        font-family: "Noto Sans SC", sans-serif;
+      }
+      /* Hide scrollbar for Chrome, Safari and Opera */
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      /* Hide scrollbar for IE, Edge and Firefox */
+      .no-scrollbar {
+        -ms-overflow-style: none; /* IE and Edge */
+        scrollbar-width: none; /* Firefox */
+      }
+      .custom-scrollbar::-webkit-scrollbar {
+        width: 4px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb {
+        background-color: #ffe5ec;
+        border-radius: 20px;
+      }
+      details > summary {
+        list-style: none;
+      }
+      details > summary::-webkit-details-marker {
+        display: none;
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react-dom/": "https://esm.sh/react-dom@^19.2.4/",
+    "recharts": "https://esm.sh/recharts@^3.7.0",
+    "react/": "https://esm.sh/react@^19.2.4/",
+    "react": "https://esm.sh/react@^19.2.4",
+    "lucide-react": "https://esm.sh/lucide-react@^0.563.0"
+  }
+}
+</script>
+</head>
+  <body>
+    <div id="root"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+</html>

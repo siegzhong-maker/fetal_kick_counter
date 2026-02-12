@@ -669,7 +669,7 @@ export const HomeView: React.FC = () => {
 
         {/* List Section - Fixed height to avoid overflow */}
         <div className="w-full flex-1 min-h-0 flex flex-col overflow-hidden">
-          <div className="flex justify-between items-center mb-3 px-2">
+          <div className="flex justify-between items-center mb-2 px-2">
             <h3 className={`font-semibold text-lg ${nightMode ? 'text-stone-200' : 'text-text-main'}`}>今日记录</h3>
             <div className="flex items-center gap-3">
               <button
@@ -686,7 +686,13 @@ export const HomeView: React.FC = () => {
               </button>
             </div>
           </div>
-          
+          <p className={`text-[11px] text-pretty px-2 mb-3 ${nightMode ? 'text-stone-600' : 'text-text-sub'}`}>
+            {todayRecords.filter((r) => r.status === 'completed').length === 0
+              ? <>今天还没有记录，建议找一个你比较放松、能安静 1 小时的时间来数<span className="whitespace-nowrap">一次胎动。</span></>
+              : todayRecords.filter((r) => r.status === 'completed').length === 1
+              ? '今天已经有 1 次记录，如有精力，可以在晚上或宝宝平时更爱动的时段再记录一次。'
+              : '今天已经有多次记录啦，辛苦了。后续可以根据自己的精力和医生建议灵活调整频率。'}
+          </p>
           <div className="flex-1 overflow-y-auto pr-1 space-y-3 custom-scrollbar max-h-[180px]">
             {displayRecords.map((record) => (
                <div 
@@ -719,16 +725,6 @@ export const HomeView: React.FC = () => {
             ))}
           </div>
         </div>
-      </div>
-
-      <div className="px-2 mb-1">
-        <p className={`text-[11px] max-w-[340px] text-pretty ${nightMode ? 'text-stone-600' : 'text-text-sub'}`}>
-          {todayRecords.filter((r) => r.status === 'completed').length === 0
-            ? '今天还没有记录，建议找一个你比较放松、能安静 1 小时的时间来数一次胎动。'
-            : todayRecords.filter((r) => r.status === 'completed').length === 1
-            ? '今天已经有 1 次记录，如有精力，可以在晚上或宝宝平时更爱动的时段再记录一次。'
-            : '今天已经有多次记录啦，辛苦了。后续可以根据自己的精力和医生建议灵活调整频率。'}
-        </p>
       </div>
 
       {/* Collapsible 小贴士与建议 - default collapsed so first screen stays action-focused */}

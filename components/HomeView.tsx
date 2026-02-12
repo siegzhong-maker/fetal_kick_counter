@@ -424,7 +424,7 @@ export const HomeView: React.FC = () => {
             {getTrimesterLabel(profile.currentWeek)}
           </span>
           <h1 className={`text-3xl font-bold mb-1 ${nightMode ? 'text-stone-200' : 'text-text-main'}`}>孕{profile.currentWeek}周</h1>
-          <p className={`text-xs leading-relaxed max-w-[260px] ${nightMode ? 'text-stone-400' : 'text-text-sub'}`}>
+          <p className={`text-xs leading-relaxed max-w-[300px] ${nightMode ? 'text-stone-400' : 'text-text-sub'}`}>
             {getWeeklyDescription(profile.currentWeek)}
           </p>
         </div>
@@ -669,7 +669,7 @@ export const HomeView: React.FC = () => {
 
         {/* List Section - Fixed height to avoid overflow */}
         <div className="w-full flex-1 min-h-0 flex flex-col overflow-hidden">
-          <div className="flex justify-between items-end mb-3 px-2">
+          <div className="flex justify-between items-center mb-3 px-2">
             <h3 className={`font-semibold text-lg ${nightMode ? 'text-stone-200' : 'text-text-main'}`}>今日记录</h3>
             <div className="flex items-center gap-3">
               <button
@@ -722,7 +722,7 @@ export const HomeView: React.FC = () => {
       </div>
 
       <div className="px-2 mb-1">
-        <p className={`text-[11px] ${nightMode ? 'text-stone-600' : 'text-text-sub'}`}>
+        <p className={`text-[11px] max-w-[340px] text-pretty ${nightMode ? 'text-stone-600' : 'text-text-sub'}`}>
           {todayRecords.filter((r) => r.status === 'completed').length === 0
             ? '今天还没有记录，建议找一个你比较放松、能安静 1 小时的时间来数一次胎动。'
             : todayRecords.filter((r) => r.status === 'completed').length === 1

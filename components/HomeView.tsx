@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Baby, ChevronLeft, ChevronRight, HelpCircle, Hourglass, Info, Plus, Settings, StopCircle, X, Maximize, Zap, Eye, EyeOff, Minimize as MinimizeIcon } from 'lucide-react';
+import { Baby, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, HelpCircle, Hourglass, Info, Plus, Settings, StopCircle, X, Maximize, Zap, Eye, EyeOff, Minimize as MinimizeIcon } from 'lucide-react';
 import { useAppState } from '../appState';
 import { ConfirmModal } from './ConfirmModal';
 import { AllRecordsModal } from './monitor/AllRecordsModal';
@@ -95,6 +95,7 @@ export const HomeView: React.FC = () => {
       return true;
     }
   });
+  const [showTipsOpen, setShowTipsOpen] = useState(false);
 
   useEffect(() => {
     if (helpPaused) return;
@@ -443,37 +444,6 @@ export const HomeView: React.FC = () => {
         </div>
       </header>
 
-      {/* Intro banner - Changed to compact dismissible alert */}
-      {showIntro ? (
-        <div className="px-6 mt-2 relative z-20">
-          <div className={`border rounded-2xl px-4 py-3 flex items-start gap-3 shadow-sm relative animate-in fade-in slide-in-from-top-2 duration-300
-             ${nightMode ? 'bg-stone-900/50 border-stone-800' : 'bg-white border-secondary'}
-          `}>
-            <div className="mt-0.5 text-primary shrink-0">
-              <Info size={18} />
-            </div>
-            <div className="pr-6">
-              <div className={`font-semibold text-sm mb-1 ${nightMode ? 'text-stone-200' : 'text-text-main'}`}>第一次用？</div>
-              <p className={`text-xs leading-relaxed ${nightMode ? 'text-stone-400' : 'text-text-sub'}`}>
-                找个舒服的姿势，感觉宝宝动了就点一下大按钮。建议每天固定时间数 1 小时。
-              </p>
-            </div>
-            <button
-              type="button"
-              className={`absolute top-2 right-2 p-1.5 rounded-full transition-colors ${nightMode ? 'text-rose-300 hover:bg-stone-800' : 'hover:bg-secondary text-text-sub'}`}
-              onClick={() => {
-                setShowIntro(false);
-                try {
-                  window.localStorage.setItem('fkc:introDismissed', '1');
-                } catch {}
-              }}
-            >
-              <X size={16} />
-            </button>
-          </div>
-        </div>
-      ) : null}
-
       {reminderHint ? (
         <div className="px-6 mt-3">
           <div className="bg-gradient-to-r from-secondary to-white border border-secondary rounded-2xl p-4 flex items-start justify-between">
@@ -491,100 +461,11 @@ export const HomeView: React.FC = () => {
         </div>
       ) : null}
 
-      <div className="px-6 mb-2 mt-2">
-        <div className={`rounded-xl border overflow-hidden transition-all duration-300
-            ${nightMode ? 'bg-stone-900/50 border-stone-800' : 'bg-background-light border-secondary'}
-        `}>
-          <div className="flex justify-between items-start p-4">
-            <div className="flex items-start gap-3 min-w-0">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0
-                ${nightMode ? 'bg-stone-800 text-rose-300' : 'bg-secondary text-primary-dark'}
-              `}>
-                <HelpCircle size={18} />
-              </div>
-              <div className="min-w-0">
-                <div className={`font-medium truncate ${nightMode ? 'text-stone-200' : 'text-text-main'}`}>{HELP_TIPS[helpIndex]?.title}</div>
-                <div className={`mt-2 text-sm leading-relaxed ${nightMode ? 'text-stone-400' : 'text-text-sub'}`}>{HELP_TIPS[helpIndex]?.body}</div>
-              </div>
-            </div>
-            <div
-              className="flex items-center gap-1 shrink-0 ml-3"
-              onMouseEnter={() => setHelpPaused(true)}
-              onMouseLeave={() => setHelpPaused(false)}
-            >
-              <button
-                type="button"
-                onClick={() => setHelpIndex((i) => (i - 1 + HELP_TIPS.length) % HELP_TIPS.length)}
-                className={`p-2 rounded-full transition-colors ${nightMode ? 'hover:bg-stone-800 text-stone-500' : 'hover:bg-secondary/60 text-text-sub'}`}
-                aria-label="上一条"
-              >
-                <ChevronLeft size={20} />
-              </button>
-              <button
-                type="button"
-                onClick={() => setHelpIndex((i) => (i + 1) % HELP_TIPS.length)}
-                className={`p-2 rounded-full transition-colors ${nightMode ? 'hover:bg-stone-800 text-stone-500' : 'hover:bg-secondary/60 text-text-sub'}`}
-                aria-label="下一条"
-              >
-                <ChevronRight size={20} />
-              </button>
-            </div>
-          </div>
-          <div className="px-4 pb-3">
-            <div className="flex items-center justify-center gap-1">
-              {HELP_TIPS.map((_, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => setHelpIndex(idx)}
-                  className={`h-1.5 rounded-full transition-all ${idx === helpIndex ? (nightMode ? 'w-6 bg-rose-300' : 'w-6 bg-primary/70') : (nightMode ? 'w-2 bg-stone-800' : 'w-2 bg-secondary')}`}
-                  aria-label={`第${idx + 1}条`}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Today Summary vs Recent Trend */}
-      <div className="px-6">
-        <div className={`border rounded-2xl px-4 py-3 flex items-start gap-3 text-xs leading-relaxed
-           ${nightMode ? 'bg-stone-900/50 border-stone-800 text-stone-400' : 'bg-white border-secondary text-text-sub'}
-        `}>
-          <div className={`mt-0.5 ${nightMode ? 'text-rose-300' : 'text-primary'}`}>
-            <Hourglass size={16} />
-          </div>
-          <div>
-            {weekSessions === 0 ? (
-              <p>
-                建议从今天开始，选择每天相对固定的 1 小时来数胎动，连续记录几天后，这里会帮你对比自己宝宝的平时节奏变化。
-              </p>
-            ) : (
-              <>
-                <p className="mb-1">
-                  近 7 天内共完成 <span className={`font-semibold ${nightMode ? 'text-stone-200' : 'text-text-main'}`}>{weekSessions}</span> 次监测，
-                  每次平均约{' '}
-                  <span className={`font-semibold ${nightMode ? 'text-stone-200' : 'text-text-main'}`}>
-                    {Number.isFinite(weekAvgPerSession) ? weekAvgPerSession.toFixed(1) : '0.0'}
-                  </span>{' '}
-                  次胎动。
-                  {lastSessionCount != null && (
-                    <>
-                      {' '}
-                      最近一条记录为 <span className={`font-semibold ${nightMode ? 'text-stone-200' : 'text-text-main'}`}>{lastSessionCount}</span> 次。
-                    </>
-                  )}
-                </p>
-                <p>这些数字仅帮助你观察自己宝宝的日常规律，不代表医学诊断，如有不适请及时就医。</p>
-              </>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Main Interaction Area */}
-      <div className="flex-1 min-h-0 flex flex-col items-center justify-start relative px-6 pt-2 pb-2">
-        
+      {/* Action area - 开始数胎动 (first screen primary CTA) */}
+      <div className="flex flex-col items-center justify-start relative px-6 pt-2 pb-2 shrink-0">
+        <h2 className={`text-lg font-semibold mb-3 w-full text-center ${nightMode ? 'text-stone-200' : 'text-text-main'}`}>
+          开始数胎动
+        </h2>
         {/* Mode Switcher - Compact Tabs */}
         {!isMonitoring && (
           <div className={`flex p-1 rounded-full mb-4 relative z-10 ${nightMode ? 'bg-stone-900' : 'bg-secondary/30'}`}>
@@ -839,15 +720,101 @@ export const HomeView: React.FC = () => {
           </div>
         </div>
       </div>
-        <div className="px-2 mb-1">
-          <p className={`text-[11px] ${nightMode ? 'text-stone-600' : 'text-text-sub'}`}>
-            {todayRecords.filter((r) => r.status === 'completed').length === 0
-              ? '今天还没有记录，建议找一个你比较放松、能安静 1 小时的时间来数一次胎动。'
-              : todayRecords.filter((r) => r.status === 'completed').length === 1
-              ? '今天已经有 1 次记录，如有精力，可以在晚上或宝宝平时更爱动的时段再记录一次。'
-              : '今天已经有多次记录啦，辛苦了。后续可以根据自己的精力和医生建议灵活调整频率。'}
-          </p>
-        </div>
+
+      <div className="px-2 mb-1">
+        <p className={`text-[11px] ${nightMode ? 'text-stone-600' : 'text-text-sub'}`}>
+          {todayRecords.filter((r) => r.status === 'completed').length === 0
+            ? '今天还没有记录，建议找一个你比较放松、能安静 1 小时的时间来数一次胎动。'
+            : todayRecords.filter((r) => r.status === 'completed').length === 1
+            ? '今天已经有 1 次记录，如有精力，可以在晚上或宝宝平时更爱动的时段再记录一次。'
+            : '今天已经有多次记录啦，辛苦了。后续可以根据自己的精力和医生建议灵活调整频率。'}
+        </p>
+      </div>
+
+      {/* Collapsible 小贴士与建议 - default collapsed so first screen stays action-focused */}
+      <div className="px-6 pb-6">
+        <button
+          type="button"
+          onClick={() => setShowTipsOpen((v) => !v)}
+          className={`w-full border rounded-2xl px-4 py-3 flex items-center justify-between gap-2 text-left transition-colors
+            ${nightMode ? 'bg-stone-900/50 border-stone-800 hover:bg-stone-900' : 'bg-white border-secondary hover:bg-secondary/20'}
+          `}
+        >
+          <span className={`font-medium flex items-center gap-2 ${nightMode ? 'text-stone-200' : 'text-text-main'}`}>
+            <HelpCircle size={18} className={nightMode ? 'text-rose-300' : 'text-primary'} />
+            小贴士与建议
+          </span>
+          {showTipsOpen ? <ChevronUp size={20} className={nightMode ? 'text-stone-400' : 'text-text-sub'} /> : <ChevronDown size={20} className={nightMode ? 'text-stone-400' : 'text-text-sub'} />}
+        </button>
+        {showTipsOpen && (
+          <div className={`mt-2 border rounded-2xl overflow-hidden ${nightMode ? 'bg-stone-900/50 border-stone-800' : 'bg-white border-secondary'}`}>
+            {/* 第一次用？ - updated copy, dismissible */}
+            {showIntro && (
+              <div className="px-4 py-3 flex items-start gap-3 border-b border-secondary/50 relative">
+                <Info size={18} className={`mt-0.5 shrink-0 ${nightMode ? 'text-rose-300' : 'text-primary'}`} />
+                <div className="pr-8">
+                  <div className={`font-semibold text-sm mb-1 ${nightMode ? 'text-stone-200' : 'text-text-main'}`}>第一次用？</div>
+                  <p className={`text-xs leading-relaxed ${nightMode ? 'text-stone-400' : 'text-text-sub'}`}>
+                    点下方大按钮开始记录；感觉宝宝动一下就点一下。建议每天固定时间数 1 小时。
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className={`absolute top-2 right-2 p-1.5 rounded-full transition-colors ${nightMode ? 'text-rose-300 hover:bg-stone-800' : 'hover:bg-secondary text-text-sub'}`}
+                  onClick={() => {
+                    setShowIntro(false);
+                    try { window.localStorage.setItem('fkc:introDismissed', '1'); } catch {}
+                  }}
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            )}
+            {/* 如何数胎动？ - help tips carousel */}
+            <div className="p-4">
+              <div className={`font-medium mb-2 ${nightMode ? 'text-stone-200' : 'text-text-main'}`}>{HELP_TIPS[helpIndex]?.title}</div>
+              <div className={`text-sm leading-relaxed ${nightMode ? 'text-stone-400' : 'text-text-sub'}`}>{HELP_TIPS[helpIndex]?.body}</div>
+              <div className="flex items-center justify-between mt-3">
+                <div className="flex items-center gap-1">
+                  {HELP_TIPS.map((_, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setHelpIndex(idx)}
+                      className={`h-1.5 rounded-full transition-all ${idx === helpIndex ? (nightMode ? 'w-6 bg-rose-300' : 'w-6 bg-primary/70') : (nightMode ? 'w-2 bg-stone-800' : 'w-2 bg-secondary')}`}
+                      aria-label={`第${idx + 1}条`}
+                    />
+                  ))}
+                </div>
+                <div className="flex items-center gap-1" onMouseEnter={() => setHelpPaused(true)} onMouseLeave={() => setHelpPaused(false)}>
+                  <button type="button" onClick={() => setHelpIndex((i) => (i - 1 + HELP_TIPS.length) % HELP_TIPS.length)} className={`p-2 rounded-full ${nightMode ? 'hover:bg-stone-800 text-stone-500' : 'hover:bg-secondary/60 text-text-sub'}`} aria-label="上一条"><ChevronLeft size={20} /></button>
+                  <button type="button" onClick={() => setHelpIndex((i) => (i + 1) % HELP_TIPS.length)} className={`p-2 rounded-full ${nightMode ? 'hover:bg-stone-800 text-stone-500' : 'hover:bg-secondary/60 text-text-sub'}`} aria-label="下一条"><ChevronRight size={20} /></button>
+                </div>
+              </div>
+            </div>
+            {/* 建议从今天开始… / 近 7 天统计 */}
+            <div className={`px-4 py-3 flex items-start gap-3 text-xs leading-relaxed border-t border-secondary/50
+              ${nightMode ? 'text-stone-400' : 'text-text-sub'}
+            `}>
+              <Hourglass size={16} className={`mt-0.5 shrink-0 ${nightMode ? 'text-rose-300' : 'text-primary'}`} />
+              <div>
+                {weekSessions === 0 ? (
+                  <p>建议从今天开始，选择每天相对固定的 1 小时来数胎动，连续记录几天后，这里会帮你对比自己宝宝的平时节奏变化。</p>
+                ) : (
+                  <>
+                    <p className="mb-1">
+                      近 7 天内共完成 <span className={`font-semibold ${nightMode ? 'text-stone-200' : 'text-text-main'}`}>{weekSessions}</span> 次监测，每次平均约{' '}
+                      <span className={`font-semibold ${nightMode ? 'text-stone-200' : 'text-text-main'}`}>{Number.isFinite(weekAvgPerSession) ? weekAvgPerSession.toFixed(1) : '0.0'}</span> 次胎动。
+                      {lastSessionCount != null && <> 最近一条记录为 <span className={`font-semibold ${nightMode ? 'text-stone-200' : 'text-text-main'}`}>{lastSessionCount}</span> 次。</>}
+                    </p>
+                    <p>这些数字仅帮助你观察自己宝宝的日常规律，不代表医学诊断，如有不适请及时就医。</p>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 };
